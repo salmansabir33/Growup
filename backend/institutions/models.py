@@ -1,0 +1,41 @@
+from django.db import models
+
+
+class University(models.Model):
+    name = models.CharField(max_length=255, db_index=True)
+    province = models.CharField(max_length=100, blank=True, db_index=True)
+    city = models.CharField(max_length=100, blank=True, db_index=True)
+    sector = models.CharField(max_length=50, blank=True, db_index=True)
+    discipline = models.CharField(max_length=100, blank=True, db_index=True)
+    chartered_by = models.CharField(max_length=255, blank=True)
+    university_category = models.CharField(max_length=100, blank=True)
+    campuses = models.TextField(blank=True)
+    website = models.URLField(max_length=500, blank=True)
+    address = models.TextField(blank=True)
+    phone_numbers = models.CharField(max_length=255, blank=True)
+    departments = models.TextField(blank=True)
+    established_since = models.CharField(max_length=100, blank=True)
+    recognized = models.CharField(max_length=20, blank=True, db_index=True)
+    distance_education = models.CharField(max_length=20, blank=True)
+    total_enrollment = models.CharField(max_length=50, blank=True)
+    bachelors_masters_students = models.CharField(max_length=50, blank=True)
+    ms_mphil_students = models.CharField(max_length=50, blank=True)
+    phd_students = models.CharField(max_length=50, blank=True)
+    fulltime_faculty = models.CharField(max_length=50, blank=True)
+    phd_faculty = models.CharField(max_length=50, blank=True)
+    student_pass_rate = models.CharField(max_length=50, blank=True)
+    gender_ratio = models.CharField(max_length=100, blank=True)
+    google_map_url = models.URLField(max_length=1000, blank=True)
+    hec_detail_url = models.URLField(max_length=500, blank=True, unique=True, null=True)
+    status = models.CharField(max_length=50, blank=True)
+    scraped_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "universities"
+        verbose_name_plural = "universities"
+        ordering = ["id"]
+
+    def __str__(self):
+        return self.name
