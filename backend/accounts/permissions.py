@@ -1,0 +1,20 @@
+from rest_framework.permissions import BasePermission
+
+from .models import UserRole
+
+
+class IsStudent(BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated and request.user.role == UserRole.STUDENT)
+
+
+class IsTeacher(BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated and request.user.role == UserRole.TEACHER)
+
+
+class IsUniversity(BasePermission):
+    def has_permission(self, request, view):
+        return bool(
+            request.user and request.user.is_authenticated and request.user.role == UserRole.UNIVERSITY
+        )

@@ -1,8 +1,14 @@
 from django.db.models import Q
 from rest_framework import generics, permissions
+from rest_framework.exceptions import NotFound
 
-from .models import University
-from .serializers import UniversityDetailSerializer, UniversityListSerializer
+from accounts.permissions import IsUniversity
+from .models import University, UniversityAccess
+from .serializers import (
+    UniversityDetailSerializer,
+    UniversityFormSerializer,
+    UniversityListSerializer,
+)
 
 
 class UniversityListView(generics.ListAPIView):
@@ -33,3 +39,17 @@ class UniversityDetailView(generics.RetrieveAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = UniversityDetailSerializer
     queryset = University.objects.all()
+
+
+class UniversityFormView(generics.RetrieveUpdateAPIView):
+    """University account: load form from DB, save form back to DB."""
+
+    permission_classes = (permissions.IsAuthenticated, IsUniversity)
+    serializer_class = UniversityFormSerializer
+
+    def get_object(self):
+        try:
+            return self.request.user.university_access.university
+        except UniversityAccess.DoesNotExist as exc:
+            raise NotFound("No university access granted for this account.") from exc
+

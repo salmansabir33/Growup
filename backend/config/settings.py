@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "accounts",
     "institutions",
     "scholarships",
+    "courses",
 ]
 
 MIDDLEWARE = [
@@ -47,7 +48,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -104,6 +105,7 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Student auth and education onboarding",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "SERVERS": [],  # filled below when FORCE_SCRIPT_NAME is set
 }
 
 SIMPLE_JWT = {
@@ -117,3 +119,16 @@ CORS_ALLOWED_ORIGINS = env.list(
     "CORS_ALLOWED_ORIGINS",
     default=["http://localhost:3000", "http://127.0.0.1:3000"],
 )
+
+# Contabo / reverse-proxy subpath (e.g. /growup)
+FORCE_SCRIPT_NAME = env("FORCE_SCRIPT_NAME", default="")
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+if FORCE_SCRIPT_NAME:
+    USE_X_FORWARDED_HOST = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    STATIC_URL = f"{FORCE_SCRIPT_NAME.rstrip('/')}/static/"
+    # So Swagger "Try it out" calls /growup/api/... not /api/...
+    SPECTACULAR_SETTINGS["SERVERS"] = [
+        {"url": FORCE_SCRIPT_NAME.rstrip("/"), "description": "Growup API"},
+    ]
+

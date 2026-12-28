@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import UniversityDetailView, UniversityListView
+from .views import UniversityDetailView, UniversityFormView, UniversityListView
 
 urlpatterns = [
     path("universities/", UniversityListView.as_view(), name="university-list"),
@@ -9,4 +9,6 @@ urlpatterns = [
         UniversityDetailView.as_view(),
         name="university-detail",
     ),
+    path("me/university/", UniversityFormView.as_view(), name="me-university"),
 ]
+

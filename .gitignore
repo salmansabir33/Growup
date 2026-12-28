@@ -26,3 +26,8 @@ Thumbs.db
 # Cursor plans — never push
 .cursor/
 *.plan.md
+
+# Share / concept docs — keep local, do not push
+share/
+growup.dump
+growup.sql

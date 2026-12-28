@@ -7,11 +7,12 @@ from .models import StudentProfile, User
 @admin.register(User)
 class UserAdmin(DjangoUserAdmin):
     ordering = ("email",)
-    list_display = ("email", "name", "phone", "is_staff", "is_active", "created_at")
+    list_display = ("email", "name", "role", "phone", "is_staff", "is_active", "created_at")
+    list_filter = ("role", "is_staff", "is_active")
     search_fields = ("email", "name", "phone")
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Personal", {"fields": ("name", "phone", "date_of_birth")}),
+        ("Personal", {"fields": ("name", "role", "phone", "date_of_birth")}),
         (
             "Permissions",
             {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
@@ -23,7 +24,16 @@ class UserAdmin(DjangoUserAdmin):
             None,
             {
                 "classes": ("wide",),
-                "fields": ("email", "name", "phone", "password1", "password2", "is_staff", "is_superuser"),
+                "fields": (
+                    "email",
+                    "name",
+                    "role",
+                    "phone",
+                    "password1",
+                    "password2",
+                    "is_staff",
+                    "is_superuser",
+                ),
             },
         ),
     )
