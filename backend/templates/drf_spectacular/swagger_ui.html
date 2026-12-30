@@ -28,31 +28,64 @@
     {% endif %}
     <script>
     (function () {
+      const READ_ONLY = {
+        id: 1, email: 1, role: 1, created_at: 1, updated_at: 1,
+        profile_complete: 1, student_profile: 1, onboarding_complete: 1,
+        teacher_name: 1
+      };
+
       function bearerToken() {
         try {
           const authorized = ui.getState().get("auth").get("authorized").toJS();
           const jwt = authorized.jwtAuth || authorized.jwt;
-          return jwt && jwt.value ? jwt.value : null;
+          let value = jwt && jwt.value ? String(jwt.value).trim() : "";
+          if (value.toLowerCase().startsWith("bearer ")) value = value.slice(7).trim();
+          return value || null;
         } catch (e) {
           return null;
         }
       }
 
-      async function prefillPatch(block) {
+      function scriptPrefix() {
+        return window.location.pathname.replace(/\/swagger\/?$/, "");
+      }
+
+      function resolvedPath(block) {
         const pathEl = block.querySelector(".opblock-summary-path");
+        let path = (pathEl && (pathEl.getAttribute("data-path") || pathEl.textContent.trim())) || "";
+        block.querySelectorAll("table.parameters tr").forEach(function (row) {
+          const nameEl = row.querySelector(".parameter__name");
+          const input = row.querySelector("input[type=text], input:not([type])");
+          if (!nameEl || !input || !input.value) return;
+          const name = nameEl.textContent.replace("*", "").trim();
+          path = path.replace("{" + name + "}", encodeURIComponent(input.value));
+        });
+        const prefix = scriptPrefix();
+        if (prefix && path.indexOf(prefix + "/") !== 0) path = prefix + path;
+        return path;
+      }
+
+      function writableBody(data) {
+        if (!data || typeof data !== "object" || Array.isArray(data)) return data;
+        const out = {};
+        Object.keys(data).forEach(function (key) {
+          if (!READ_ONLY[key]) out[key] = data[key];
+        });
+        return out;
+      }
+
+      async function prefillForm(block) {
         const textarea = block.querySelector("textarea.body-param__text");
-        if (!pathEl || !textarea || textarea.dataset.prefilled === "1") return;
-
+        if (!textarea || textarea.dataset.prefilled === "1") return false;
         const token = bearerToken();
-        if (!token) return;
-
-        const path = pathEl.getAttribute("data-path") || pathEl.textContent.trim();
+        if (!token) return false;
+        const path = resolvedPath(block);
+        if (!path || path.indexOf("{") !== -1) return false;
         const res = await fetch(path, {
           headers: { Authorization: "Bearer " + token, Accept: "application/json" },
         });
-        if (!res.ok) return;
-
-        const data = await res.json();
+        if (!res.ok) return false;
+        const data = writableBody(await res.json());
         const setter = Object.getOwnPropertyDescriptor(
           window.HTMLTextAreaElement.prototype,
           "value"
@@ -60,16 +93,25 @@
         setter.call(textarea, JSON.stringify(data, null, 2));
         textarea.dispatchEvent(new Event("input", { bubbles: true }));
         textarea.dataset.prefilled = "1";
+        return true;
+      }
+
+      function schedulePrefill(block) {
+        let tries = 0;
+        const timer = setInterval(function () {
+          tries += 1;
+          prefillForm(block).then(function (done) {
+            if (done || tries >= 10) clearInterval(timer);
+          });
+        }, 120);
       }
 
       document.addEventListener("click", function (event) {
-        const btn = event.target.closest(".opblock-patch .try-out__btn, .opblock-patch .btn.try-out");
-        const block = event.target.closest(".opblock-patch");
+        const block = event.target.closest(".opblock-patch, .opblock-put");
         if (!block) return;
         setTimeout(function () {
-          if (block.classList.contains("is-open")) prefillPatch(block);
+          if (block.classList.contains("is-open")) schedulePrefill(block);
         }, 50);
-        if (btn) setTimeout(function () { prefillPatch(block); }, 80);
       });
     })();
     </script>
