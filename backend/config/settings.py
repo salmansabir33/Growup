@@ -97,7 +97,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "config.schema.GrowupAutoSchema",
 }
 
 SPECTACULAR_SETTINGS = {
@@ -106,6 +106,16 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SERVERS": [],  # filled below when FORCE_SCRIPT_NAME is set
+    "TAGS": [
+        {"name": "Authentication"},
+        {"name": "Institutions"},
+        {"name": "Scholarship"},
+        {"name": "Courses"},
+    ],
+    "SWAGGER_UI_SETTINGS": {
+        "docExpansion": "list",
+        "deepLinking": True,
+    },
 }
 
 SIMPLE_JWT = {

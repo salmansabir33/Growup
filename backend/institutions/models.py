@@ -29,6 +29,9 @@ class University(models.Model):
     google_map_url = models.URLField(max_length=1000, blank=True)
     hec_detail_url = models.URLField(max_length=500, blank=True, unique=True, null=True)
     status = models.CharField(max_length=50, blank=True)
+    bachelors_admission_closing_date = models.DateField(null=True, blank=True)
+    masters_admission_closing_date = models.DateField(null=True, blank=True)
+    phd_admission_closing_date = models.DateField(null=True, blank=True)
     scraped_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -59,6 +62,8 @@ class UniversityAccess(models.Model):
 
     class Meta:
         db_table = "university_access"
+        verbose_name = "university access"
+        verbose_name_plural = "university access"
 
     def __str__(self):
         return f"{self.user.email} → {self.university.name}"

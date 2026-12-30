@@ -15,6 +15,9 @@ class UniversityListSerializer(serializers.ModelSerializer):
             "discipline",
             "recognized",
             "website",
+            "bachelors_admission_closing_date",
+            "masters_admission_closing_date",
+            "phd_admission_closing_date",
         )
 
 
@@ -45,6 +48,9 @@ UNIVERSITY_FORM_FIELDS = (
     "gender_ratio",
     "google_map_url",
     "hec_detail_url",
+    "bachelors_admission_closing_date",
+    "masters_admission_closing_date",
+    "phd_admission_closing_date",
 )
 
 

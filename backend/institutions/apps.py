@@ -2,4 +2,6 @@ from django.apps import AppConfig
 
 
 class InstitutionsConfig(AppConfig):
-    name = 'institutions'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "institutions"
+    verbose_name = "Institutions"
